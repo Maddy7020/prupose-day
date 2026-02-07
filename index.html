@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Love Story 🎬</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: black;
+    font-family: 'Georgia', serif;
+    color: white;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* Glow background */
+body::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,0,80,0.25), transparent 60%);
+    animation: glow 6s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { transform: scale(1); }
+    to { transform: scale(1.3); }
+}
+
+/* Pages */
+.page {
+    position: absolute;
+    width: 90%;
+    max-width: 420px;
+    display: none;
+    animation: fade 2s ease forwards;
+}
+
+@keyframes fade {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Elegant intro animation */
+.intro-text {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: introReveal 3s ease forwards;
+}
+
+@keyframes introReveal {
+    0% { opacity: 0; transform: translateY(40px); }
+    60% { opacity: 1; transform: translateY(-5px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.intro-text::after {
+    content: "";
+    display: block;
+    width: 60%;
+    height: 2px;
+    margin: 18px auto 0;
+    background: linear-gradient(90deg, transparent, #ff4d88, transparent);
+    opacity: 0;
+    animation: shimmer 3s ease forwards;
+    animation-delay: 1.2s;
+}
+
+@keyframes shimmer {
+    to { opacity: 1; }
+}
+
+/* Image */
+img {
+    width: 70vw;
+    max-width: 280px;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 0 40px rgba(255,0,80,0.8);
+    margin-bottom: 20px;
+}
+
+/* Text */
+h1 {
+    font-size: clamp(1.2em, 4vw, 2.2em);
+    letter-spacing: 1px;
+}
+
+/* Buttons */
+button {
+    padding: 14px 24px;
+    font-size: 16px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    margin: 12px;
+    background: #ff0055;
+    color: white;
+    box-shadow: 0 0 20px #ff0055;
+}
+
+button:hover { transform: scale(1.1); }
+
+#noBtn {
+    background: #444;
+    position: absolute;
+}
+
+/* Hearts */
+.heart {
+    position: absolute;
+    font-size: 24px;
+    animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* Canvas */
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="perfect.mp3"></audio>
+<canvas id="fireworks"></canvas>
+
+<!-- PAGE 0 -->
+<div id="page0" class="page" style="display:block;">
+   <h1 class="intro-text">
+If love were a fairytale, you would be my Ariel…  
+and this is how I would ask you to stay in my story forever.
+</h1>
+   <p style="opacity:0; animation: fade 3s ease forwards; animation-delay:2s;">
+Tap anywhere to continue
+</p>
+</div>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page">
+    <img src="ariel.jpg">
+    <h1>Hey Ariel, will you be my Valentine?</h1>
+    <button id="yesBtn">YES 💘</button>
+    <button id="noBtn">NO 😢</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+    <img src="prince.jpg">
+    <h1>You are the happiest chapter of my life 💖</h1>
+    <button id="fireBtn">Some fireworks for your yes 🎆</button>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+    <h1>Forever begins with you. ❤️</h1>
+</div>
+
+<script>
+
+/* Intro click */
+page0.onclick = () => {
+    page0.style.display = "none";
+    page1.style.display = "block";
+};
+
+/* YES */
+yesBtn.onclick = () => {
+    page1.style.display = "none";
+    page2.style.display = "block";
+    music.play();
+};
+
+/* Fireworks button */
+fireBtn.onclick = () => {
+    page2.style.display = "none";
+    page3.style.display = "block";
+    startFireworks();
+};
+
+/* NO runs away */
+noBtn.onmouseover = () => {
+    noBtn.style.left = Math.random() * (window.innerWidth - 100) + "px";
+    noBtn.style.top = Math.random() * (window.innerHeight - 50) + "px";
+};
+
+/* Hearts */
+setInterval(() => {
+    let h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6000);
+}, 300);
+
+/* Fireworks */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let particles = [];
+
+function startFireworks() {
+    setInterval(() => {
+        for (let i=0;i<80;i++) {
+            particles.push({
+                x: canvas.width/2,
+                y: canvas.height/2,
+                dx: (Math.random()-0.5)*8,
+                dy: (Math.random()-0.5)*8,
+                life: 100
+            });
+        }
+    }, 600);
+    animate();
+}
+
+function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p => {
+        ctx.fillStyle = `hsl(${Math.random()*360},100%,60%)`;
+        ctx.fillRect(p.x, p.y, 3, 3);
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+    });
+
+    particles = particles.filter(p => p.life > 0);
+    requestAnimationFrame(animate);
+}
+
+</script>
+
+</body>
+</html>
